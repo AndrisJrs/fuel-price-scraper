@@ -181,3 +181,39 @@ def parse_viada_prices(html: str) -> list[FuelPrice]:
             "Gāze": FuelType.LPG,
         },
     )
+
+
+def get_straujupite_prices() -> list[FuelPrice]:
+    url = "https://straujupite.lv/degvielas-cenas/"
+
+    response = _fetch(url, "Straujupīte")
+    return parse_straujupite_prices(response.text)
+
+
+def parse_straujupite_prices(html: str) -> list[FuelPrice]:
+    soup = BeautifulSoup(html, "html.parser")
+
+    rows = []
+    for card in soup.select(".sj-fcard"):
+        # The pill holds the short fuel code, e.g. "95" or "DD".
+        code = card.select_one(".pill")
+        price = card.select_one(".sj-fprice")
+        address = card.select_one(".sj-faddr")
+        if code is None or price is None:
+            continue
+        rows.append(
+            {
+                "fuel_type": code.get_text(),
+                "price": price.get_text(),
+                "location": address.get_text() if address else "",
+            }
+        )
+
+    return _parse_fuel_rows(
+        pd.DataFrame(rows, columns=["fuel_type", "price", "location"]),
+        station_name="Straujupīte",
+        fuel_mapping={
+            "95": FuelType.PETROL_95,
+            "DD": FuelType.DIESEL,
+        },
+    )
