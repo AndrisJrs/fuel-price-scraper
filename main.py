@@ -2,7 +2,6 @@ import os
 
 from fuelprices.gas_stations import (
     get_circlek_prices,
-    get_kool_prices,
     get_viada_prices,
     get_virsi_prices,
 )
@@ -21,7 +20,6 @@ def main():
         "CircleK": get_circlek_prices,
         "Virsi": get_virsi_prices,
         "Viada": get_viada_prices,
-        "Kool": get_kool_prices,
     }
     # Collect every station before failing, so one broken site doesn't stop
     # the others from being written.
